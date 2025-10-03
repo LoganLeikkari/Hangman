@@ -1,6 +1,6 @@
 # Assignment 1 Testing File
 
-Name(s):
+Name: Logan Leikkari
 
 ## Question 1
 
