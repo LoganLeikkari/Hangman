@@ -4,7 +4,7 @@ Name: Logan Leikkari
 
 ## Question 1 - Does the start.php display the username prompt?
 
-Loki Link: [https://loki.trentu.ca/~loganleikkari/3430/assn/assn1-LoganLeikkari/start.php] (testing-images/hangmanstart.png)
+Loki Link: [https://loki.trentu.ca/~loganleikkari/3430/assn/assn1-LoganLeikkari/start.php](testing-images/hangmanstart.png)
 
 ## Question 2 - Does start.php handle empty usernames correctly?
 
