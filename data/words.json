@@ -1,0 +1,43 @@
+{
+    "Easy": [
+        "APPLE",
+        "BREAD",
+        "CHAIR",
+        "CLOUD",
+        "DANCE",
+        "FLAME",
+        "GRAPE",
+        "HOUSE",
+        "LIGHT",
+        "RIVER"
+    ],
+    "Medium": [
+        "ADVENTURE",
+        "BACKPACK",
+        "COMPUTER",
+        "DINOSAUR",
+        "ELEPHANT",
+        "FESTIVAL",
+        "MOUNTAIN",
+        "NOTEBOOK",
+        "SANDWICH",
+        "VACATION",
+        "BICYCLE",
+        "GUITAR",
+        "JACKET",
+        "JUNGLE"
+    ],
+    "Hard": [
+        "BASKETBALL",
+        "BLUEPRINTS",
+        "COLLECTION",
+        "FRIENDSHIP",
+        "PHILOSOPHY",
+        "JAVASCRIPT",
+        "MICROSCOPE",
+        "PROGRAMMER",
+        "STRAWBERRY",
+        "WATERMELON",
+        "AUTOMOBILE"
+    ]
+}

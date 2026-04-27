@@ -1,0 +1,26 @@
+[
+    {
+        "username": "logan",
+        "difficulty": "Hard",
+        "result": "Lose",
+        "word": "BASKETBALL",
+        "score": 30,
+        "play_date": "2026-03-30 23:30:44"
+    },
+    {
+        "username": "Leek",
+        "difficulty": "Easy",
+        "result": "Win",
+        "word": "CHAIR",
+        "score": 45,
+        "play_date": "2026-03-31 22:42:27"
+    },
+    {
+        "username": "Leek",
+        "difficulty": "Medium",
+        "result": "Win",
+        "word": "NOTEBOOK",
+        "score": 56,
+        "play_date": "2026-03-31 22:46:31"
+    }
+]

@@ -12,7 +12,6 @@ if (!isset($_SESSION["word"])) { // check if word is set
     exit;
 }
 
-$pdo = connectdb(); // connect to the database
 $word = strtoupper($_SESSION["word"]); // get all the values from the session
 $masked_word = isset($_SESSION["masked_word"]) ? $_SESSION["masked_word"] : str_repeat('_', strlen($word));
 $guessed_letters = isset($_SESSION["guessed_letters"]) ? (array)$_SESSION['guessed_letters'] : [];
@@ -67,9 +66,7 @@ if ($win || $lose) { // check if the game is over
     $letters_revealed = strlen(str_replace("_", "", $masked_word)); // check how many letters were revealed
     $score = ($letters_revealed * 5) + ($remaining_guesses); // calculate the score
     if ($win) $score += 15; // calculate the score
-    $query = "insert into cois3430_assn1_scores (username, difficulty, result, word, score, play_date) values (?, ?, ?, ?, ?, now())";
-    $stmt = $pdo->prepare($query); // save the results of the game in the scores database
-    $stmt->execute([$_SESSION["username"], $_SESSION["difficulty"], $win ? "Win" : "Lose", $word, $score]);
+    saveScore($_SESSION["username"], $_SESSION["difficulty"], $win ? "Win" : "Lose", $word, $score);
     unset($_SESSION['word'], $_SESSION['masked_word'], $_SESSION['guessed_letters'], $_SESSION['remaining_guesses']); // clears the game data for next game
 }
 
@@ -88,36 +85,102 @@ $image = $stages[$remaining_guesses] ?? "images/hangmanlarm.png"; // match the i
 <html>
     <head>
         <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Play Hangman Game</title>
         <link rel="stylesheet" type="text/css" href="styles/main.css">
     </head>
-    <body> 
-        <div class="container">
-            <h1>Hangman</h1>
-            <div class="image"> <!-- show the image -->
-                <img src="<?php echo $image; ?>" alt="Hangman stage">
-            </div>
-            <!-- show all the elements on the screen -->
-            <p>Word: <?php echo implode(" ", str_split($masked_word)); ?></p>
-            <p>Guessed Letters: <?php echo implode(" ", $guessed_letters); ?></p>
-            <p>Remaining Guesses: <?php echo $remaining_guesses; ?></p>
-            <?php if ($error != "") { echo "<p class='error'>$error</p>"; } ?>
-            <?php if (!$win && !$lose): ?> <!-- keep showing guess form until game is over-->
-            <form method="post" novalidate>
-                Guess: <input type="text" name="guess">
-                <input type="submit" value="Try">
-            </form>
-            <?php else: ?> <!-- end of game messages -->
-                <p><?php echo $win ? "Correct! You won Hangman!" : "Out of Guesses, you lose! The word was $word"; ?></p>
-                <a href="difficulty.php">Play Again?</a>
-                <a href="scores.php">See your Scores</a>
-                <?php // clear the session
-                unset($_SESSION["word"]);
-                unset($_SESSION["masked_word"]);
-                unset($_SESSION["guessed_letters"]);
-                unset($_SESSION["remaining_guesses"]);
-                ?>
-            <?php endif; ?>  
-        </div>
+    <body>
+        <main class="page-shell">
+            <header class="topbar">
+                <div class="brand-lockup">
+                    <div class="brand-mark">HM</div>
+                    <div class="brand-copy">
+                        <span>Active Round</span>
+                        <strong><?php echo htmlspecialchars($_SESSION["username"], ENT_QUOTES); ?></strong>
+                    </div>
+                </div>
+                <div class="user-pill"><?php echo htmlspecialchars($_SESSION["difficulty"], ENT_QUOTES); ?> Difficulty</div>
+            </header>
+
+            <section class="play-grid">
+                <aside class="panel image-card">
+                    <div>
+                        <p class="section-tag">Hangman Stage</p>
+                        <h2 class="section-title">Round Progress</h2>
+                    </div>
+                    <div class="image-frame"> <!-- show the image -->
+                        <img src="<?php echo htmlspecialchars($image, ENT_QUOTES); ?>" alt="Hangman stage">
+                    </div>
+                    <div class="game-meta">
+                        <div class="stat-card">
+                            <span class="stat-label">Guesses Left</span>
+                            <strong class="stat-value"><?php echo $remaining_guesses; ?></strong>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Letters Tried</span>
+                            <strong class="stat-value"><?php echo count($guessed_letters); ?></strong>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Word Length</span>
+                            <strong class="stat-value"><?php echo strlen($word); ?></strong>
+                        </div>
+                    </div>
+                </aside>
+
+                <section class="panel game-panel">
+                    <p class="eyebrow">Guess The Word</p>
+                    <h1>Hangman</h1>
+                    <p class="lead">Guess single letters to narrow down the word or enter the full word if you believe you know it.</p>
+
+                    <div class="masked-word" aria-label="Current word">
+                        <?php foreach (str_split($masked_word) as $character): ?>
+                            <span class="letter-slot"><?php echo htmlspecialchars($character, ENT_QUOTES); ?></span>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <div class="hero-copy">
+                        <p class="meta-label">Guessed Letters</p>
+                        <div class="guessed-list">
+                            <?php if (!empty($guessed_letters)): ?>
+                                <?php foreach ($guessed_letters as $letter): ?>
+                                    <span class="guess-chip"><?php echo htmlspecialchars($letter, ENT_QUOTES); ?></span>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <p class="muted-note">No guesses submitted yet.</p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <?php if ($error != "") { echo "<p class='error'>$error</p>"; } ?>
+
+                    <?php if (!$win && !$lose): ?> <!-- keep showing guess form until game is over-->
+                        <form method="post" novalidate class="guess-form">
+                            <div class="field-group">
+                                <label for="guess">Enter a letter or word</label>
+                                <input type="text" id="guess" name="guess" placeholder="Try a letter or solve the word">
+                            </div>
+                            <div class="button-row">
+                                <input type="submit" value="Submit Guess">
+                                <a class="button-link secondary" href="difficulty.php">New Difficulty</a>
+                            </div>
+                        </form>
+                    <?php else: ?> <!-- end of game messages -->
+                        <p class="status-banner <?php echo $win ? "win" : "loss"; ?>">
+                            <?php echo $win ? "Correct. You won this round of Hangman." : "Out of guesses. The word was " . htmlspecialchars($word, ENT_QUOTES) . "."; ?>
+                        </p>
+                        <div class="action-row">
+                            <a class="button-link" href="difficulty.php">Play Again</a>
+                            <a class="button-link secondary" href="scores.php">View Scores</a>
+                        </div>
+                        <?php // clear the session
+                        unset($_SESSION["word"]);
+                        unset($_SESSION["masked_word"]);
+                        unset($_SESSION["guessed_letters"]);
+                        unset($_SESSION["remaining_guesses"]);
+                        ?>
+                    <?php endif; ?>
+                </section>
+            </section>
+        </main>
     </body>
 </html>
